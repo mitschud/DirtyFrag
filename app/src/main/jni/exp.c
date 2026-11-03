@@ -19,8 +19,6 @@
 #include "aes256.h"
 #include "ko_select.h"
 
-#define eos(s) (s + strlen(s))
-
 static const char kCrashDump[] = "/apex/com.android.runtime/bin/crash_dump64";
 static char    *libcxx_ko_target;
 
@@ -72,8 +70,11 @@ static int spawn_crash_dump(off_t offset, int write_fd, int target_fd, const cha
             execl(kCrashDump, "crashdump64", offstr, libcxx_ko_target, NULL);
         _exit(1);
     }
-    int st = 0;
-    TEMP_FAILURE_RETRY(waitpid(pid, &st, 0));
+    int st = -1;
+    if (TEMP_FAILURE_RETRY(waitpid(pid, &st, 0)) < 0) {
+        printf("waitpid failed: %s\n", strerror(errno));
+        return -1;
+    }
     return st;
 }
 
@@ -548,6 +549,10 @@ static int setup(int argc, char **argv) {
     }
     if (!encap_port || !sender_port || !spi || !have_aes) {
         usage(argv[0]); return 2;
+    }
+    if (encap_port < 1 || encap_port > 65535 || sender_port < 1 || sender_port > 65535) {
+        fprintf(stderr, "invalid port number\n");
+        return 2;
     }
 
     g_encap_port  = encap_port;
