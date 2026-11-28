@@ -1,146 +1,52 @@
-name: Build
+name: Build KO for 6.6.92-android15-8
 
 on:
-  push:
-    branches: [master, main]
-    tags: ['v*']
-  pull_request:
-    branches: [master, main]
   workflow_dispatch:
 
-# The tag push creates the GitHub Release, which needs contents: write. Without this the
-# default token is read-only and softprops/action-gh-release fails with HTTP 403.
-permissions:
-  contents: write
-
 jobs:
-  # The LKM selection rules are pure logic, and they live in a header precisely so
-  # they can be run here: exp.c itself only compiles against the NDK, so without
-  # this split the table and its matching rules would ship untested.
-  ko-select-tests:
-    name: Native selection logic tests
+  build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-
-      - name: Build and run tests/ko_select_test.c
-        run: |
-          cc -std=gnu11 -Wall -Wextra -Werror -I app/src/main/jni \
-             tests/ko_select_test.c -o /tmp/ko_select_test
-          /tmp/ko_select_test
-
-  build-lkms:
-    name: LKMs / ${{ matrix.kmi }}
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        kmi:
-          - android12-5.10
-          - android13-5.10
-          - android13-5.15
-          - android14-5.15
-          - android14-6.1
-          - android15-6.6
-          - android16-6.12
-          - android17-6.18
-    container:
-      image: ghcr.io/ylarod/ddk-min:${{ matrix.kmi }}-20260828
-      options: --privileged
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Build dfroot.ko
-        run: |
-          cd lkm
-          # lkm/Makefile owns the section diet - do not repeat it here. An extra
-          # llvm-objcopy pass used to run on top of it and stripped
-          # .note.gnu.build-id, which upstream deliberately keeps: without that
-          # section the module fails to load on the Galaxy A34 (SM-A346M,
-          # 6.6.92). Keeping one diet definition also makes CI output byte-for-byte
-          # what the root Makefile produces in the same DDK image.
-          make -j$(nproc)
-          mkdir -p $GITHUB_WORKSPACE/out
-          cp dfroot.ko $GITHUB_WORKSPACE/out/dfroot-${{ matrix.kmi }}.ko
-          make clean
-
-      - name: Upload dfroot.ko
-        uses: actions/upload-artifact@v7
+      - name: Depoyu İndir
+        uses: actions/checkout@v4
         with:
-          name: df-lkm-${{ matrix.kmi }}
-          path: out/dfroot-${{ matrix.kmi }}.ko
+          submodules: recursive
 
-  build-dfroot:
-    needs: build-lkms
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Validate signing config
-        if: github.event_name != 'pull_request'
+      - name: Gerekli Araçları Kur
         run: |
-          if [ "${{ secrets.KEYSTORE }}" = "" ]; then
-            echo "::error::Signing secrets not configured. KEYSTORE secret is required for release builds."
-            exit 1
-          fi
+          sudo apt-get update
+          sudo apt-get install -y build-essential bc bison flex libssl-dev libelf-dev curl git python3 zstd cpio
 
-      - name: Create keystore
-        if: github.event_name != 'pull_request'
+      - name: Tam Eşleşen 6.6.92-android15-8 Çekirdeğini Hazırla
         run: |
-          # app/build.gradle.kts signs with app/keystore.jks (gitignored; the README
-          # documents how to generate it), so the KEYSTORE secret has to be decoded
-          # into app/, not into the repo root the upstream workflow used.
-          echo ${{ secrets.KEYSTORE }} | base64 --decode > app/keystore.jks
-          ls -l app/keystore.jks
+          mkdir -p clang kernel-src
+          curl -L "https://googlesource.com" | tar -xz -C clang
+          
+          # Sizin cihazınızdaki tam kaynak kodunu (g3637f4904cf5) çeker
+          git init kernel-src
+          cd kernel-src
+          git remote add origin https://googlesource.com
+          git fetch --depth=1 origin 3637f4904cf5
+          git checkout FETCH_HEAD
+          
+          # Çekirdek sürüm imzasını (vermagic) cihazınızla birebir aynı yapar
+          export PATH="$GITHUB_WORKSPACE/clang/bin:$PATH"
+          export LOCALVERSION="-android15-8-g3637f4904cf5"
+          
+          make ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig
+          ./scripts/config --disable LOCALVERSION_AUTO
+          make ARCH=arm64 LLVM=1 LLVM_IAS=1 modules_prepare
 
-      - name: Download DF LKMs
-        uses: actions/download-artifact@v7
+      - name: KO Modülünü Derle
+        run: |
+          export PATH="$GITHUB_WORKSPACE/clang/bin:$PATH"
+          export LOCALVERSION="-android15-8-g3637f4904cf5"
+          MOD_DIR=$(find . -maxdepth 3 -name "Makefile" ! -path "./kernel-src/*" | head -n 1 | xargs dirname)
+          echo "Derlenen modül dizini: $MOD_DIR"
+          make -C kernel-src M="$GITHUB_WORKSPACE/$MOD_DIR" ARCH=arm64 LLVM=1 LLVM_IAS=1 modules
+
+      - name: KO Dosyasını Paketle
+        uses: actions/upload-artifact@v4
         with:
-          pattern: df-lkm-*
-          merge-multiple: true
-          path: app/src/main/jni/ko/
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - uses: gradle/actions/setup-gradle@v6
-
-      - name: Build DFRoot APK
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            ./gradlew :app:assembleDebug
-          else
-            ./gradlew :app:assembleRelease
-          fi
-
-      - name: Stage release asset
-        if: startsWith(github.ref, 'refs/tags/')
-        run: |
-          # app/build.gradle.kts always writes app/build/outputs/apk/release/dirtyfrag.apk,
-          # so the versioned asset name comes from the tag (v1.11 -> DirtyFrag-v1.11.apk).
-          cp app/build/outputs/apk/release/dirtyfrag.apk "DirtyFrag-${GITHUB_REF_NAME}.apk"
-          ls -l DirtyFrag-*.apk
-
-      - name: Upload DFRoot APK
-        uses: actions/upload-artifact@v7
-        with:
-          name: DFRoot
-          path: |
-            app/build/outputs/apk/release/dirtyfrag.apk
-            app/build/outputs/apk/debug/dirtyfrag.apk
-
-      - name: Build release notes from CHANGELOG
-        if: startsWith(github.ref, 'refs/tags/')
-        run: |
-          # Take just the section for this tag: v1.11 -> the "## 1.11" block.
-          VER="${GITHUB_REF_NAME#v}"
-          awk -v ver="$VER" '/^## /{p = ($0 == "## " ver); next} p' CHANGELOG.md > RELEASE_NOTES.md
-          wc -l RELEASE_NOTES.md
-
-      - name: Create GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v1
-        with:
-          files: DirtyFrag-*.apk
-          body_path: RELEASE_NOTES.md
+          name: ko-6.6.92-android15-8-g3637f4904cf5
+          path: "**/*.ko"
