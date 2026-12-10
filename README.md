@@ -21,6 +21,15 @@ Compatibility depends on the device's kernel and security patches. Root is **eph
 > device reboots. A reboot always returns the phone to a clean, unrooted state - which is also the
 > recovery path if a run goes wrong.
 
+## Tested devices
+
+- Samsung Galaxy Tab S11 (SM-X730, `gts11wifi`, MediaTek MT6991): Android 17, kernel
+  `6.6.127-android15-8-abogkiX730XXS9CZK3-4k`, security patch 2026-11-05. Root achieved with a
+  locally built `dfroot-android15-6.6.ko` (stripped) and the Samsung KernelSU manager (late-load).
+  Note that `libbinderdebug.so` on this device is only 86 KiB, so an unstripped ko build does not
+  fit; target selection picks the largest candidate (`libstagefright_aidl_bufferpool2.so`,
+  185 KiB) so the ko always fits.
+
 ## Install
 
 1. Install the DirtyFrag APK from [Releases](https://github.com/mitschud/DirtyFrag/releases/latest).

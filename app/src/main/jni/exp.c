@@ -487,11 +487,30 @@ static const char *detect_ko_target(void) {
         "/vendor/lib64/libstagefrighthw.so",
         "/vendor/lib64/libstagefright_aidl_bufferpool2.so",
     };
+    /*
+     * Pick the largest existing candidate. The ko is written into the
+     * target file's page cache at offset 0, so the target must be at
+     * least as large as the ko. On the Galaxy Tab S11 (SM-X730),
+     * libbinderdebug.so is only 86 KiB while
+     * libstagefright_aidl_bufferpool2.so is 185 KiB; picking the first
+     * existing file made patch_ko() fail mid-write with
+     * "read_vendor ... got 0 bytes" once the write offset reached EOF
+     * (at 0x151c0 on that device, 8 bytes before EOF).
+     */
+    const char *best = NULL;
+    off_t best_size = -1;
     for (size_t i = 0; i < sizeof(candidates) / sizeof(candidates[0]); i++) {
-        if (access(candidates[i], F_OK) == 0)
-            return candidates[i];
+        struct stat st;
+        if (stat(candidates[i], &st) != 0)
+            continue;
+        if (st.st_size > best_size) {
+            best = candidates[i];
+            best_size = st.st_size;
+        }
     }
-    return candidates[0];
+    if (best)
+        printf("ko_target candidate: %s (%lld bytes)\n", best, (long long)best_size);
+    return best ? best : candidates[0];
 }
 
 static int hex_to_bytes(const char *hex, uint8_t *out, size_t len) {
