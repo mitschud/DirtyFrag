@@ -2,10 +2,8 @@
 
 ## 1.19
 
-Prepared, not tagged or released yet - more changes may still land before the tag. Everything below
-landed on `master` since `v1.18` (`3bad3cd`): merged PRs #190, #215 and #274, six cherry-picks from
-upstream DFRoot. `versionCode` 36 / `versionName` 1.19; the Build workflow matches the release tag
-against this heading, so they have to agree.
+Everything below landed on `master` since `v1.18` (`3bad3cd`): merged PRs #190, #215 and #274, plus
+six cherry-picked commits from upstream DFRoot. `versionCode` 36, `versionName` 1.19.
 
 ### Autorun no longer races itself at boot
 PR #190 (`@be3uchii`). On One UI, `LOCKED_BOOT_COMPLETED` and `BOOT_COMPLETED` can fire ~30 ms
