@@ -20,6 +20,7 @@
     <string name="autorun">Autorun</string>
     <string name="autorun_expert">Autorun (Expert)</string>
     <string name="autorun_description">Runs the exploit after boot</string>
+    <string name="autorun_paused_description">Paused after repeated crash reboots - toggle the switch on to resume</string>
     <string name="auto_reboot">Auto reboot</string>
     <string name="auto_reboot_expert">Auto reboot (Expert)</string>
     <string name="auto_reboot_description">Soft reboots after root</string>
