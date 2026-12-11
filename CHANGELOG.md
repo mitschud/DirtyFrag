@@ -1,5 +1,65 @@
 # Changelog
 
+## 1.19
+
+Everything below landed on `master` since `v1.18` (`3bad3cd`): merged PRs #190, #215 and #274, plus
+six cherry-picked commits from upstream DFRoot. `versionCode` 36, `versionName` 1.19.
+
+### Autorun no longer races itself at boot
+PR #190 (`@be3uchii`). On One UI, `LOCKED_BOOT_COMPLETED` and `BOOT_COMPLETED` can fire ~30 ms
+apart and `BootReceiver` reacted to both: two `ExploitRunner` threads racing over the same
+`crash_dump64` patch, the `/dev/df` interlock tripping on the second. The receiver now ignores
+every intent except `BOOT_COMPLETED` - one boot, one run.
+
+### Autorun pauses after repeated crash reboots
+Issue #235 (`@bygalacos`), PR #274. The receiver's only self-protection was the interlock that
+fires when `ExploitRunner.run(...)` *returns* an error - a run that dies mid-way (crash, panic,
+watchdog reset: the failure class of #129) never reaches it, so a crash-looping device keeps
+rebooting into the exploit with no escape but safe mode. Now one attempt marker is written to the
+device-protected prefs before each run, and three *unresolved* attempts - the run never returned,
+or su never showed up - inside a five-minute window set a pause flag and disable the receiver.
+The Autorun card says why it is paused; toggling the switch on is the resume gesture. Unresolved-
+only is the refinement over the issue's spec: a run that returns 0 with su confirmed clears the
+marker, so a healthy `auto_soft_reboot` cycle - every successful run ends in a ksud soft reboot by
+design - never trips the pause. Built and reviewed here; not yet watched on a device that actually
+crash-loops.
+
+### Vietnamese joins the locale list
+PR #215 (`@0xTOHO`). `values-vi/strings.xml` translates 87 of the 89 strings; the rest fall back
+to English under the same partial-locale convention `values-b+zh+Hans` follows.
+`locales_config.xml` registers `vi`.
+
+### The ko always fits its target
+Cherry-picked from upstream (`e487f1e7`, PR #231, `@thtro`). `detect_ko_target()` picked the
+*first* existing candidate; on the Galaxy Tab S11 (SM-X730) that is `libbinderdebug.so`, 86 KiB -
+too small for the ko, and `patch_ko()` died mid-write at EOF (`read_vendor ... got 0 bytes`). It
+now picks the *largest* existing candidate and logs its size, which on that device is
+`libstagefright_aidl_bufferpool2.so` at 185 KiB. The PR author verified on real hardware; here it
+compiles, and the fork has not run on a Tab S11. The "Tested devices" README note that came with
+the cherry-pick was dropped again before release (`afc0c97`), so only the `exp.c` behavior ships.
+
+### Upstream reliability fixes land
+Five of the seven commits of upstream PR #182 (`@hexlo404`), cherry-picked:
+
+- `exp.c`: the `waitpid` result is checked under `TEMP_FAILURE_RETRY`, so a helper killed by a
+  signal no longer reads as success; the dead `eos` macro is gone; sender and encap ports are
+  validated to 1-65535 before the chain starts (exit code 2); and the run aborts when the sender
+  port cannot be bound instead of continuing on a dead socket.
+- `elf_parser.c`: the missing `<stdint.h>` include, and short symbol-name reads are terminated
+  instead of running past a truncated name.
+- `include.inc`: the push/pop macros were broken; they are fixed.
+- `ExploitRunner.java`: IpSec transform resources are closed when setup fails partway, so a failed
+  attempt no longer leaks sockets and SAs across retries.
+
+Two commits were deliberately left out because this fork already covers their ground its own way:
+the lkm SELinux-enforcement verification (`dfroot.c` already patches the SELinux checks themselves
+when the `selinux_state` write is a no-op under `CONFIG_SECURITY_SELINUX_DEVELOP=n`), and the
+empty-`objcopy` guard (`lkm/Makefile` already defaults `OBJCOPY ?= llvm-objcopy`, so the recipe can
+never expand to an empty command). The getprop-parsing hunk of the `fgets` commit was dropped too:
+this fork's `read_device_versions()` already reads the version properties through
+`__system_property_get` - the same ground upstream #186 covers - so there was nothing left to
+patch.
+
 ## 1.18
 
 Based on upstream DFRoot 4.6 - 4.7, plus one commit cherry-picked from upstream master (`7a6513a6`,
