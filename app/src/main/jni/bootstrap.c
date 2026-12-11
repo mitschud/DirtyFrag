@@ -246,11 +246,13 @@ int main(void)
         if (soft_reboot) {
             for (int waited = 0; waited < 60 && late_load_running(daemon_name); waited++)
                 sleep(1);
-            if (is_apd) {
-                const char *daemon = access(APD, X_OK) == 0 ? APD : APD_STAGE;
-                run_ctx(NULL, (char *[]){ (char *)daemon, "soft-reboot", NULL });
-            } else {
-                run_ctx("u:r:ksu:s0", (char *[]){ KSUD, "soft-reboot", NULL });
+            if (!late_load_running(daemon_name)) {
+                if (is_apd) {
+                    const char *daemon = access(APD, X_OK) == 0 ? APD : APD_STAGE;
+                    run_ctx(NULL, (char *[]){ (char *)daemon, "soft-reboot", NULL });
+                } else {
+                    run_ctx("u:r:ksu:s0", (char *[]){ KSUD, "soft-reboot", NULL });
+                }
             }
         }
     } else {
