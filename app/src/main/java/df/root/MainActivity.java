@@ -882,6 +882,9 @@ public class MainActivity extends Activity implements IReporter {
                         : PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                 PackageManager.DONT_KILL_APP);
             binding.switchAutoSoftReboot.setEnabled(checked);
+            // Toggling on is the resume gesture for a crash-loop pause (#235): the pause flag
+            // and the attempt counter go with it. A no-op while no pause is set.
+            if (checked) clearAutorunPause();
         });
 
         boolean autoSoftReboot = createDeviceProtectedStorageContext()
@@ -916,6 +919,15 @@ public class MainActivity extends Activity implements IReporter {
         boolean ok = expertMode;
         binding.tvAutorunTitle.setText(ok ? R.string.autorun : R.string.autorun_expert);
         binding.tvRebootTitle.setText(ok ? R.string.auto_reboot : R.string.auto_reboot_expert);
+        // The crash-loop pause (#235) speaks through the Autorun card's description: while the
+        // pause is set the receiver is disabled and the switch reads off, and this line is the
+        // only place that says why. applyExpertMode runs at startup and on every expert toggle,
+        // so the text tracks the pref without extra wiring.
+        boolean paused = createDeviceProtectedStorageContext()
+                .getSharedPreferences("dfroot", MODE_PRIVATE)
+                .getBoolean("autorun_paused", false);
+        binding.tvAutorunDesc.setText(paused ? R.string.autorun_paused_description
+                                             : R.string.autorun_description);
         binding.tvAutorunTitle.setTextColor(ok ? 0xFFFFFFFF : 0xFF6E6E6E);
         binding.tvAutorunDesc.setTextColor(ok ? 0xFF9E9E9E : 0xFF5A5A5A);
         binding.tvRebootTitle.setTextColor(ok ? 0xFFFFFFFF : 0xFF6E6E6E);
@@ -1722,6 +1734,25 @@ public class MainActivity extends Activity implements IReporter {
         return getPackageManager().getComponentEnabledSetting(
                 new ComponentName(this, BootReceiver.class))
                 == PackageManager.COMPONENT_ENABLED_STATE_ENABLED;
+    }
+
+    /**
+     * The resume gesture (#235): toggling the Autorun switch on lifts a crash-loop pause and
+     * resets the attempt counter, so the next boot starts from a clean slate. A no-op while no
+     * pause is set - the switch then only does its regular enable/disable job.
+     */
+    private void clearAutorunPause() {
+        SharedPreferences sp = createDeviceProtectedStorageContext()
+                .getSharedPreferences("dfroot", MODE_PRIVATE);
+        if (!sp.getBoolean("autorun_paused", false)) return;
+        sp.edit()
+                .putBoolean("autorun_paused", false)
+                .putInt("autorun_attempts", 0)
+                .putLong("autorun_window_start", 0)
+                .remove("autorun_paused_at")
+                .apply();
+        appendLog("autorun: crash-loop pause lifted - attempt counter reset");
+        applyExpertMode();
     }
 
     /**
