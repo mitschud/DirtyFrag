@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.19
 
-Not a release - more changes are expected before this is cut. Everything below landed on `master`
-since `v1.18` (`3bad3cd`): two merged PRs, six cherry-picks from upstream DFRoot, and the autorun
-crash pause from issue #235. `versionCode` / `versionName` stay at 35 / 1.18 until release time.
+Prepared, not tagged or released yet - more changes may still land before the tag. Everything below
+landed on `master` since `v1.18` (`3bad3cd`): merged PRs #190, #215 and #274, six cherry-picks from
+upstream DFRoot. `versionCode` 36 / `versionName` 1.19; the Build workflow matches the release tag
+against this heading, so they have to agree.
 
 ### Autorun no longer races itself at boot
 PR #190 (`@be3uchii`). On One UI, `LOCKED_BOOT_COMPLETED` and `BOOT_COMPLETED` can fire ~30 ms
