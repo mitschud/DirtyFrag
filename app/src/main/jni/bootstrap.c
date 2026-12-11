@@ -11,6 +11,7 @@
 
 #define BLKROSET   0x125d
 #define KSUD_STAGE "/data/user_de/0/df.root/ksud"
+#define APD_STAGE  "/data/user_de/0/df.root/apd"
 #define KSUD       "/data/adb/ksud"
 #define APD        "/data/adb/apd"
 #define PREFS_PATH "/data/user_de/0/df.root/shared_prefs/dfroot.xml"
@@ -120,7 +121,7 @@ static int set_partitions_ro(void)
     return 0;
 }
 
-static int late_load_running(void)
+static int late_load_running(const char *daemon_name)
 {
     DIR *d = opendir("/proc");
     if (!d)
@@ -141,7 +142,7 @@ static int late_load_running(void)
         buf[n] = '\0';
         for (int i = 0; i < n; i++)
             if (!buf[i]) buf[i] = ' ';
-        if ((strstr(buf, "ksud") || strstr(buf, "apd")) && strstr(buf, "late-load")) {
+        if (strstr(buf, daemon_name) && strstr(buf, "late-load")) {
             found = 1;
             break;
         }
@@ -233,15 +234,19 @@ int main(void)
     }
 
     touch("/dev/dfm5");
-    if (run_ctx(NULL, (char *[]){ KSUD_STAGE, "late-load", "--package-name", su_manager, NULL }) == 0) {
+    int is_apd = access(KSUD_STAGE, X_OK) != 0 && access(APD_STAGE, X_OK) == 0;
+    const char *stage = is_apd ? APD_STAGE : KSUD_STAGE;
+    const char *daemon_name = is_apd ? "apd" : "ksud";
+    if (run_ctx(NULL, (char *[]){ (char *)stage, "late-load", "--package-name", su_manager, NULL }) == 0) {
         touch("/dev/dfm6");
         if (soft_reboot) {
-            while (late_load_running()) sleep(1);
-            const char *daemon = access(KSUD, X_OK) == 0 ? KSUD
-                               : access(APD,  X_OK) == 0 ? APD
-                               : KSUD_STAGE;
-            run_ctx(daemon == KSUD ? "u:r:ksu:s0" : NULL,
-                    (char *[]){ (char *)daemon, "soft-reboot", NULL });
+            while (late_load_running(daemon_name)) sleep(1);
+            if (is_apd) {
+                const char *daemon = access(APD, X_OK) == 0 ? APD : APD_STAGE;
+                run_ctx(NULL, (char *[]){ (char *)daemon, "soft-reboot", NULL });
+            } else {
+                run_ctx("u:r:ksu:s0", (char *[]){ KSUD, "soft-reboot", NULL });
+            }
         }
     } else {
         touch("/dev/dfme2");
