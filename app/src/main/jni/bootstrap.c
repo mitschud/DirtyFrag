@@ -249,7 +249,7 @@ int main(void)
             if (!late_load_running(daemon_name)) {
                 if (is_apd) {
                     const char *daemon = access(APD, X_OK) == 0 ? APD : APD_STAGE;
-                    run_ctx(NULL, (char *[]){ (char *)daemon, "soft-reboot", NULL });
+                    run_ctx("u:r:magisk:s0", (char *[]){ (char *)daemon, "soft-reboot", NULL });
                 } else {
                     run_ctx("u:r:ksu:s0", (char *[]){ KSUD, "soft-reboot", NULL });
                 }
