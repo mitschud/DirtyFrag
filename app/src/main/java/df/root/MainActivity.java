@@ -1338,9 +1338,7 @@ public class MainActivity extends Activity implements IReporter {
         if (requestCode == REQ_GET_INSTALLED_APPS) {
             loadSuManagerPref();
             updateRunButton();
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                showSuManagerPopup();
-            }
+            showSuManagerPopupInternal();
         }
     }
 
@@ -1371,19 +1369,21 @@ public class MainActivity extends Activity implements IReporter {
     }
 
     /** Restores the saved selection, dropping it if that app is gone or no
-     *  longer ships libksud.so. */
+     *  longer ships libksud.so or libapd.so. */
     private void loadSuManagerPref() {
         SharedPreferences sp = mDeCtx.getSharedPreferences("dfroot", MODE_PRIVATE);
         String saved = sp.getString("su_manager", null);
         suManagerPkg = null;
         suManagerLabel = null;
         if (saved != null) {
-            for (SuManagerEntry e : scanSuManagers()) {
-                if (e.packageName.equals(saved)) {
-                    suManagerPkg = e.packageName;
-                    suManagerLabel = e.label;
-                    break;
+            try {
+                PackageManager pm = getPackageManager();
+                ApplicationInfo ai = pm.getApplicationInfo(saved, 0);
+                if (ExploitRunner.hasKsud(ai)) {
+                    suManagerPkg = saved;
+                    suManagerLabel = pm.getApplicationLabel(ai);
                 }
+            } catch (PackageManager.NameNotFoundException ignored) {
             }
             if (suManagerPkg == null) sp.edit().remove("su_manager").apply();
         }
@@ -1401,6 +1401,10 @@ public class MainActivity extends Activity implements IReporter {
             requestPermissions(new String[]{PERM_GET_INSTALLED_APPS}, REQ_GET_INSTALLED_APPS);
             return;
         }
+        showSuManagerPopupInternal();
+    }
+
+    private void showSuManagerPopupInternal() {
         float md = getResources().getDisplayMetrics().density;
         List<SuManagerEntry> apps = scanSuManagers();
         final android.widget.PopupWindow[] pwRef = {null};
