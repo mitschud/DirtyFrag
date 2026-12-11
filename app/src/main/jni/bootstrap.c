@@ -140,12 +140,16 @@ static int late_load_running(const char *daemon_name)
         close(fd);
         if (n <= 0) continue;
         buf[n] = '\0';
-        for (int i = 0; i < n; i++)
-            if (!buf[i]) buf[i] = ' ';
-        if (strstr(buf, daemon_name) && strstr(buf, "late-load")) {
-            found = 1;
-            break;
+        const char *slash = strrchr(buf, '/');
+        const char *base = slash ? slash + 1 : buf;
+        if (strcmp(base, daemon_name) != 0) continue;
+        for (int i = (int)strlen(buf) + 1; i < n; i += (int)strlen(buf + i) + 1) {
+            if (strcmp(buf + i, "late-load") == 0) {
+                found = 1;
+                break;
+            }
         }
+        if (found) break;
     }
     closedir(d);
     return found;
@@ -240,7 +244,8 @@ int main(void)
     if (run_ctx(NULL, (char *[]){ (char *)stage, "late-load", "--package-name", su_manager, NULL }) == 0) {
         touch("/dev/dfm6");
         if (soft_reboot) {
-            while (late_load_running(daemon_name)) sleep(1);
+            for (int waited = 0; waited < 60 && late_load_running(daemon_name); waited++)
+                sleep(1);
             if (is_apd) {
                 const char *daemon = access(APD, X_OK) == 0 ? APD : APD_STAGE;
                 run_ctx(NULL, (char *[]){ (char *)daemon, "soft-reboot", NULL });
