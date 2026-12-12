@@ -24,7 +24,7 @@
     <string name="auto_reboot">Auto reboot</string>
     <string name="auto_reboot_expert">Auto reboot (Expert)</string>
     <string name="auto_reboot_description">Soft reboots after root</string>
-    <string name="ksu_modules">KernelSU Modules</string>
+    <string name="ksu_modules">System Modules</string>
     <string name="modules_enabled">Enabled - Active at next reroot</string>
     <string name="modules_disabled">Disabled - No Modules on reroot</string>
     <string name="advanced_log">Show advanced log</string>
