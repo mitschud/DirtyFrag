@@ -554,7 +554,7 @@ public class MainActivity extends Activity implements IReporter {
         // Recovery / download mode: the pill left of the menu button. Pressing it opens the card
         // of facts behind the dot - the verdict the bootloader will reach for a download-mode
         // request, and the readings that verdict is built from. The two settings that touch the
-        // byte live inside that card as OneUI switches: inert until Expert Mode is on in the
+        // byte live inside that card as iOS switches: inert until Expert Mode is on in the
         // overflow menu, and inert on firmware that never gates download mode at all. Pressing
         // the pill can therefore never reach Samsung's vault by accident. D2Writer says how the
         // write is done; D2Status is the rootless reading the dot and the device row fall back on
@@ -694,7 +694,7 @@ public class MainActivity extends Activity implements IReporter {
             // also keeps the bar from contradicting the pill: the setFailedState() branch below
             // relabels the pill "Run exploit", while the boot block above settled it on "Reboot".
             binding.twoStep.setSeg1(1f, getString(R.string.progress_percent, 100));
-            binding.twoStep.setSeg2(1f, R.string.progress_no_su, 0xFFE57373);
+            binding.twoStep.setSeg2(1f, R.string.progress_no_su, 0xFFFF453A);
         } else if (rootedNow || lastSuccess) {
             binding.twoStep.setSeg1(1f, getString(R.string.progress_percent, 100));
             binding.twoStep.setSeg2(1f, R.string.progress_verified, 0xFFFFFFFF);
@@ -717,9 +717,9 @@ public class MainActivity extends Activity implements IReporter {
             binding.btnRun.setEnabled(false);
             binding.btnRun.setText(R.string.running);
             // Same dark greyed-out styling as the Rooted state.
-            binding.btnRun.setTextColor(0xFF6E6E6E);
-            binding.btnRun.setBackgroundTintList(ColorStateList.valueOf(0xFF1F1F1F));
-            binding.btnRun.setStrokeColor(ColorStateList.valueOf(0xFF1F1F1F));
+            binding.btnRun.setTextColor(0xFF636366);
+            binding.btnRun.setBackgroundTintList(ColorStateList.valueOf(0xFF1C1C1E));
+            binding.btnRun.setStrokeColor(ColorStateList.valueOf(0xFF1C1C1E));
             binding.outputView.setText("");
             logBuffer.setLength(0);
             if (lastLogFile.exists()) lastLogFile.delete();
@@ -775,7 +775,7 @@ public class MainActivity extends Activity implements IReporter {
             ghRow.setText(R.string.open_github);
             ghRow.setGravity(android.view.Gravity.CENTER_VERTICAL | android.view.Gravity.START);
             ghRow.setPadding((int) (20 * md), 0, 0, 0);
-            ghRow.setTextColor(0xFFE8E8E8);
+            ghRow.setTextColor(0xFFEBEBF5);
             ghRow.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
             ghRow.setOnClickListener(v2 -> {
                 v2.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
@@ -798,7 +798,7 @@ public class MainActivity extends Activity implements IReporter {
             rlRow.setText(R.string.reset_ui_layout);
             rlRow.setGravity(android.view.Gravity.CENTER_VERTICAL | android.view.Gravity.START);
             rlRow.setPadding((int) (20 * md), 0, 0, 0);
-            rlRow.setTextColor(0xFFE8E8E8);
+            rlRow.setTextColor(0xFFEBEBF5);
             rlRow.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
             rlRow.setOnClickListener(v2 -> {
                 v2.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
@@ -808,7 +808,7 @@ public class MainActivity extends Activity implements IReporter {
             box.addView(rlRow, new android.widget.LinearLayout.LayoutParams(
                     android.view.ViewGroup.LayoutParams.MATCH_PARENT, (int) (46 * md)));
 
-            // -- Expert Mode row: the same OneUI switch the recovery card uses --
+            // -- Expert Mode row: the same iOS switch the recovery card uses --
             // A dot that comes and goes says what is true; a switch says what is true and is also
             // the thing that changes it, which is what a row that arms every dangerous setting
             // here ought to be. The label takes the row's remaining width and the row stays the
@@ -826,7 +826,7 @@ public class MainActivity extends Activity implements IReporter {
             exRow.setBackgroundResource(R.drawable.menu_row_highlight);
             TextView exText = new TextView(this);
             exText.setText(R.string.expert_mode);
-            exText.setTextColor(0xFFE8E8E8);
+            exText.setTextColor(0xFFEBEBF5);
             exText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
             exRow.addView(exText, new android.widget.LinearLayout.LayoutParams(
                     0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -855,10 +855,10 @@ public class MainActivity extends Activity implements IReporter {
                             android.view.ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, (int) md));
             sepLp.setMargins((int) (20 * md), 0, (int) (20 * md), 0);
             android.view.View sep1 = new android.view.View(this);
-            sep1.setBackgroundColor(0xFF3F3F3F);
+            sep1.setBackgroundColor(0xFF38383A);
             box.addView(sep1, 1, sepLp);
             android.view.View sep2 = new android.view.View(this);
-            sep2.setBackgroundColor(0xFF3F3F3F);
+            sep2.setBackgroundColor(0xFF38383A);
             android.widget.LinearLayout.LayoutParams sep2Lp =
                     new android.widget.LinearLayout.LayoutParams(
                             android.view.ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, (int) md));
@@ -916,10 +916,10 @@ public class MainActivity extends Activity implements IReporter {
         boolean ok = expertMode;
         binding.tvAutorunTitle.setText(ok ? R.string.autorun : R.string.autorun_expert);
         binding.tvRebootTitle.setText(ok ? R.string.auto_reboot : R.string.auto_reboot_expert);
-        binding.tvAutorunTitle.setTextColor(ok ? 0xFFFFFFFF : 0xFF6E6E6E);
-        binding.tvAutorunDesc.setTextColor(ok ? 0xFF9E9E9E : 0xFF5A5A5A);
-        binding.tvRebootTitle.setTextColor(ok ? 0xFFFFFFFF : 0xFF6E6E6E);
-        binding.tvRebootDesc.setTextColor(ok ? 0xFF9E9E9E : 0xFF5A5A5A);
+        binding.tvAutorunTitle.setTextColor(ok ? 0xFFFFFFFF : 0xFF636366);
+        binding.tvAutorunDesc.setTextColor(ok ? 0xFF98989E : 0xFF5A5A5C);
+        binding.tvRebootTitle.setTextColor(ok ? 0xFFFFFFFF : 0xFF636366);
+        binding.tvRebootDesc.setTextColor(ok ? 0xFF98989E : 0xFF5A5A5C);
         binding.switchBootStart.setEnabled(ok);
         binding.switchAutoSoftReboot.setEnabled(ok
                 && binding.switchBootStart.isChecked());
@@ -1018,7 +1018,7 @@ public class MainActivity extends Activity implements IReporter {
             android.widget.ImageButton b = new android.widget.ImageButton(this);
             b.setBackgroundResource(R.drawable.bg_card_hide_button);
             b.setImageResource(R.drawable.ic_card_hide);
-            b.setImageTintList(ColorStateList.valueOf(0xFF3A3A3C));
+            b.setImageTintList(ColorStateList.valueOf(0xFFFFFFFF));
             b.setScaleType(android.widget.ImageView.ScaleType.CENTER);
             b.setPadding(0, 0, 0, 0);
             b.setContentDescription(getString(R.string.hide_card));
@@ -1349,10 +1349,10 @@ public class MainActivity extends Activity implements IReporter {
                 ? getString(R.string.su_manager_required)
                 : getString(R.string.su_manager_selected, suManagerLabel, suManagerPkg));
         binding.suManagerSubtitle.setTextColor(suManagerPkg == null
-                ? 0xFFE57373 : 0xFF9E9E9E);
+                ? 0xFFFF453A : 0xFF98989E);
     }
 
-    /** OneUI-style rounded popup list over the dim overlay - same look and feel
+    /** iOS-style rounded popup list over the dim overlay - same look and feel
      *  as the overflow menu, so the picker does not look like a stock spinner. */
     private void showSuManagerPopup() {
         float md = getResources().getDisplayMetrics().density;
@@ -1369,7 +1369,7 @@ public class MainActivity extends Activity implements IReporter {
             none.setText(R.string.su_manager_not_found);
             none.setGravity(android.view.Gravity.CENTER_VERTICAL | android.view.Gravity.START);
             none.setPadding((int) (20 * md), (int) (12 * md), (int) (20 * md), (int) (12 * md));
-            none.setTextColor(0xFF6E6E6E);
+            none.setTextColor(0xFF636366);
             none.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
             box.addView(none);
         }
@@ -1386,7 +1386,7 @@ public class MainActivity extends Activity implements IReporter {
             line.setGravity(android.view.Gravity.CENTER_VERTICAL | android.view.Gravity.START);
             TextView t = new TextView(this);
             t.setText(e.label);
-            t.setTextColor(0xFFE8E8E8);
+            t.setTextColor(0xFFEBEBF5);
             t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
             line.addView(t, new android.widget.LinearLayout.LayoutParams(
                     0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -1404,7 +1404,7 @@ public class MainActivity extends Activity implements IReporter {
 
             TextView sub = new TextView(this);
             sub.setText(e.packageName);
-            sub.setTextColor(0xFF8E8E8E);
+            sub.setTextColor(0xFF8E8E93);
             sub.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 11);
             col.addView(sub);
 
@@ -1435,7 +1435,7 @@ public class MainActivity extends Activity implements IReporter {
         box.setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override
             public void getOutline(View view, android.graphics.Outline outline) {
-                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), 26 * md);
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), 12 * md);
             }
         });
         box.setClipToOutline(true);
@@ -1471,7 +1471,7 @@ public class MainActivity extends Activity implements IReporter {
         suManagerPkg = e.packageName;
         suManagerLabel = e.label;
         binding.suManagerSubtitle.setText(getString(R.string.su_manager_selected, e.label, e.packageName));
-        binding.suManagerSubtitle.setTextColor(0xFF9E9E9E);
+        binding.suManagerSubtitle.setTextColor(0xFF98989E);
         updateRunButton();
     }
 
@@ -1509,10 +1509,10 @@ public class MainActivity extends Activity implements IReporter {
         boolean ok = suManagerPkg != null;
         binding.btnRun.setEnabled(ok);
         binding.btnRun.setText(R.string.run_exploit);
-        binding.btnRun.setTextColor(ok ? 0xFFE0E0E0 : 0xFF6E6E6E);
-        binding.btnRun.setBackgroundTintList(ColorStateList.valueOf(ok ? 0xFF7A7A7A : 0xFF1F1F1F));
+        binding.btnRun.setTextColor(ok ? 0xFFFFFFFF : 0xFF636366);
+        binding.btnRun.setBackgroundTintList(ColorStateList.valueOf(ok ? 0xFF007AFF : 0xFF1C1C1E));
         binding.btnRun.setStrokeColor(
-                ColorStateList.valueOf(ok ? 0xFFA6A6A6 : 0xFF1F1F1F));
+                ColorStateList.valueOf(ok ? 0xFF007AFF : 0xFF1C1C1E));
     }
 
     /**
@@ -1729,10 +1729,10 @@ public class MainActivity extends Activity implements IReporter {
      * refreshRecovery so the startup read and a tap paint it exactly the same way.
      */
     private void applyRecoveryDot(D2Status.Result r, D2Writer.Vault v, boolean armed) {
-        final int lime = 0xFFAEEA00;    // lime, the update pill's all-clear
-        final int red = 0xFFE57373;     // the red the failure bar already uses
-        final int grey = 0xFF6E6E6E;    // grey: nothing to indicate here
-        final int amber = 0xFFFFB300;   // asked for, not confirmed
+        final int lime = 0xFF34C759;    // iOS green: the app's all-clear
+        final int red = 0xFFFF453A;     // iOS red: the failure bar already uses
+        final int grey = 0xFF636366;    // grey: nothing to indicate here
+        final int amber = 0xFFFF9F0A;   // iOS orange: asked for, not confirmed
 
         int dot;
         if (v != null && v.ok) {
@@ -1907,7 +1907,7 @@ public class MainActivity extends Activity implements IReporter {
      * is already reaching for.
      *
      * <p>Below the rows sit the two things that can be set from here: the write itself, and the
-     * automation that asks for it again on the next boot ("Autorun Writer"). Both are OneUI
+     * automation that asks for it again on the next boot ("Autorun Writer"). Both are iOS
      * switches, on the card whether or not Expert Mode is on, inert and labelled "(Expert)" until
      * it is, and inert and labelled "(no gate)" on firmware that never gated download mode - so a
      * control is visible before it is armed and says which kind of not-live it is. The writer's
@@ -2018,7 +2018,7 @@ public class MainActivity extends Activity implements IReporter {
         // for the firmware generation, and a proxy that turns out wrong should not have cost the
         // owner a setting they had to opt into in the first place.
         //
-        // A switch and not a word to tap: OneUI draws a switch where a setting outlives the screen
+        // A switch and not a word to tap: iOS draws a switch where a setting outlives the screen
         // that sets it, and this is the only flag on the card that does.
         box.addView(odinSep(md), odinSepLp(md));
         final OneUiSwitch[] autoSw = new OneUiSwitch[1];
@@ -2081,7 +2081,7 @@ public class MainActivity extends Activity implements IReporter {
         box.setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override
             public void getOutline(View view, android.graphics.Outline outline) {
-                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), 26 * md);
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), 12 * md);
             }
         });
         box.setClipToOutline(true);
@@ -2122,7 +2122,7 @@ public class MainActivity extends Activity implements IReporter {
                         .withEndAction(() -> binding.dimOverlay
                                 .setVisibility(View.GONE)).start());
 
-        // Darker than the 50% these two popups used to lay over the app. Both cards are #1C1C1C
+        // Darker than the 50% these two popups used to lay over the app. Both cards are #1C1C1E
         // sitting on a dark screen, so the only thing between card and app was the shadow - and a
         // card whose edge cannot be told from the screen behind it reads as part of the screen.
         // Deepening the dim is the half of that separation the shadow cannot supply on its own.
@@ -2168,14 +2168,14 @@ public class MainActivity extends Activity implements IReporter {
 
         TextView name = new TextView(this);
         name.setText(labelRes);
-        name.setTextColor(0xFF9E9E9E);
+        name.setTextColor(0xFF98989E);
         name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
         row.addView(name, new android.widget.LinearLayout.LayoutParams(
                 0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView state = new TextView(this);
         state.setText(value);
-        state.setTextColor(0xFFE8E8E8);
+        state.setTextColor(0xFFEBEBF5);
         state.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
         row.addView(state, new android.widget.LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -2185,9 +2185,9 @@ public class MainActivity extends Activity implements IReporter {
     }
 
     /**
-     * A submenu row whose right-hand half is a OneUI switch instead of a word: the label asks
+     * A submenu row whose right-hand half is an iOS switch instead of a word: the label asks
      * the question, the thumb answers it. The whole row is the touch target - the switch itself
-     * is 46x28dp, which is small next to a 46dp row, and OneUI rows have always taken a tap
+     * is 51x31dp, which is small next to a 46dp row, and these rows have always taken a tap
      * anywhere along them and flipped the switch at their end.
      *
      * <p>{@code enabled} is Expert Mode. An inert switch is drawn dimmed with "(Expert)" on its
@@ -2210,7 +2210,7 @@ public class MainActivity extends Activity implements IReporter {
         name.setText(label);
         // The same grey the label half of a value row is drawn in, dimmed further when the
         // switch cannot be moved: the row is still readable, it is just not live.
-        name.setTextColor(enabled ? 0xFF9E9E9E : 0xFF6F6F6F);
+        name.setTextColor(enabled ? 0xFF98989E : 0xFF636366);
         name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
         row.addView(name, new android.widget.LinearLayout.LayoutParams(
                 0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -2238,7 +2238,7 @@ public class MainActivity extends Activity implements IReporter {
     /** The hairline between two rows of the Odin submenu. */
     private android.view.View odinSep(float md) {
         android.view.View sep = new android.view.View(this);
-        sep.setBackgroundColor(0xFF3F3F3F);
+        sep.setBackgroundColor(0xFF38383A);
         return sep;
     }
 
@@ -2295,12 +2295,12 @@ public class MainActivity extends Activity implements IReporter {
         failedRun = true;
         binding.twoStep.setFailed(true);
         binding.twoStep.setSeg1(seg1, getString(R.string.progress_failure));
-        binding.twoStep.setSeg2(1f, R.string.progress_reboot, 0xFFE57373);
+        binding.twoStep.setSeg2(1f, R.string.progress_reboot, 0xFFFF453A);
         binding.btnRun.setEnabled(false);
         binding.btnRun.setText(R.string.run_exploit);
-        binding.btnRun.setTextColor(0xFF6E6E6E);
-        binding.btnRun.setBackgroundTintList(ColorStateList.valueOf(0xFF1F1F1F));
-        binding.btnRun.setStrokeColor(ColorStateList.valueOf(0xFF1F1F1F));
+        binding.btnRun.setTextColor(0xFF636366);
+        binding.btnRun.setBackgroundTintList(ColorStateList.valueOf(0xFF1C1C1E));
+        binding.btnRun.setStrokeColor(ColorStateList.valueOf(0xFF1C1C1E));
         setCompactButton(false, false);
     }
 
@@ -2319,12 +2319,12 @@ public class MainActivity extends Activity implements IReporter {
         failedRun = true;
         binding.twoStep.setFailed(false);
         binding.twoStep.setSeg1(1f, getString(R.string.progress_percent, 100));
-        binding.twoStep.setSeg2(1f, R.string.progress_no_su, 0xFFE57373);
+        binding.twoStep.setSeg2(1f, R.string.progress_no_su, 0xFFFF453A);
         binding.btnRun.setEnabled(false);
         binding.btnRun.setText(R.string.progress_reboot);
-        binding.btnRun.setTextColor(0xFF6E6E6E);
-        binding.btnRun.setBackgroundTintList(ColorStateList.valueOf(0xFF1F1F1F));
-        binding.btnRun.setStrokeColor(ColorStateList.valueOf(0xFF1F1F1F));
+        binding.btnRun.setTextColor(0xFF636366);
+        binding.btnRun.setBackgroundTintList(ColorStateList.valueOf(0xFF1C1C1E));
+        binding.btnRun.setStrokeColor(ColorStateList.valueOf(0xFF1C1C1E));
         setCompactButton(false, false);
     }
 
@@ -2333,9 +2333,9 @@ public class MainActivity extends Activity implements IReporter {
         // Not rooted does not mean runnable: the manager still has to be picked
         // and a failed run locks the pill until reboot.
         boolean ok = !rooted && canRun();
-        int fg = (rooted || !ok) ? 0xFF6E6E6E : 0xFFE0E0E0;
-        int bg = (rooted || !ok) ? 0xFF1F1F1F : 0xFF7A7A7A;
-        int stroke = (rooted || !ok) ? 0xFF1F1F1F : 0xFFA6A6A6;
+        int fg = (rooted || !ok) ? 0xFF636366 : 0xFFFFFFFF;
+        int bg = (rooted || !ok) ? 0xFF1C1C1E : 0xFF007AFF;
+        int stroke = (rooted || !ok) ? 0xFF1C1C1E : 0xFF007AFF;
         binding.btnRun.setEnabled(ok);
         binding.btnRun.setText(rooted ? R.string.rooted : R.string.run_exploit);
         binding.btnRun.setTextColor(fg);
@@ -2380,11 +2380,10 @@ public class MainActivity extends Activity implements IReporter {
         boolean wasVisible = binding.btnKsu.getVisibility() == View.VISIBLE
                 && binding.btnKsu.getAlpha() > 0.99f;
         binding.btnKsu.setBackgroundTintList(ColorStateList.valueOf(
-                ksuLit ? 0xFFB0B0B0 : 0xFF1F1F1F));
-        // Dark ink on the lit pill, mid-grey on the unlit one - same grey as
-        // the share glyph.
+                ksuLit ? 0xFF007AFF : 0xFF1C1C1E));
+        // White ink on the lit blue pill, mid-grey on the unlit one.
         binding.ksuChevron.setImageTintList(ColorStateList.valueOf(
-                ksuLit ? 0xFF1F1F1F : 0xFF6E6E6E));
+                ksuLit ? 0xFFFFFFFF : 0xFF8E8E93));
         if (compact && !wasVisible) {
             // First appearance: pop in as a circle. The morph is chained to the
             // pop-in's end so the Run pill has already finished shrinking - its
@@ -2418,7 +2417,8 @@ public class MainActivity extends Activity implements IReporter {
         }
     }
 
-    /** After the lit circle settles, ease it slightly towards grey. */
+    /** After the lit circle settles, ease it slightly towards the brighter
+     *  dark-mode blue. */
     private void settleKsuTint(boolean ksuLit) {
         if (!ksuLit) return;
         android.animation.ValueAnimator g =
@@ -2427,7 +2427,7 @@ public class MainActivity extends Activity implements IReporter {
         g.setDuration(300);
         g.addUpdateListener(anim -> binding.btnKsu
                 .setBackgroundTintList(ColorStateList.valueOf(
-                        mixColor(0xFFB0B0B0, 0xFF9A9A9E,
+                        mixColor(0xFF007AFF, 0xFF0A84FF,
                                 (float) anim.getAnimatedValue()))));
         g.start();
     }

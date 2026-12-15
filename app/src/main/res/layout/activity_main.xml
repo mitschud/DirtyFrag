@@ -4,7 +4,13 @@
      edge, to the left of the Run pill), which RelativeLayout says directly. The only
      percentage geometry was the Run pill's 26% left edge and 48% width, and
      MainActivity already computes both in pixels (setCompactButton measures the parent),
-     so the guideline has simply moved into that code. -->
+     so the guideline has simply moved into that code.
+
+     The skin is iOS (dark): grouped inset cards (#1C1C1E, 12dp corners) on the system
+     grouped background (black), hairline separators (#38383A), secondary labels in
+     #98989E, systemBlue #007AFF for the primary action and the accent glyphs, and a
+     large left-aligned title in the nav bar. The geometry and every id below are the
+     ones MainActivity knows; only what they look like changed. -->
 <RelativeLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -19,18 +25,22 @@
         android:layout_alignParentTop="true"
         android:fitsSystemWindows="true">
 
+        <!-- iOS-style nav bar: a 64dp bar carrying a large (28sp, tight-tracked)
+             left-aligned title. The controls stay the 44dp modules iOS puts in a
+             nav bar - the ellipsis circle on the trailing edge, the recovery pill
+             beside it - so the bar reads as iOS chrome around one big headline. -->
         <android.widget.Toolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="64dp"
             android:contentInsetStart="0dp"
             android:contentInsetStartWithNavigation="0dp"
             android:title="@string/app_name"
-            android:titleMarginStart="32dp"
+            android:titleMarginStart="16dp"
             android:titleTextAppearance="@style/ToolbarTitle">
 
-            <!-- OneUI-style overflow button: grey circle, right edge aligned
-                 with the card toggles below (32dp from screen edge). -->
+            <!-- Trailing circle button, iOS nav-bar style: grey #1C1C1E module,
+                 right edge aligned with the card toggles below (32dp from screen edge). -->
             <ImageButton
                 android:id="@+id/btnMenu"
                 android:layout_width="44dp"
@@ -43,28 +53,27 @@
                 android:src="@drawable/ic_more" />
 
             <!-- The update pill: the headline's replacement. Same 44dp capsule as
-                 the Odin pill and the menu button, but lime, and exactly as wide as
-                 the word it covers - when the release check comes back with newer,
-                 "DirtyFrag" is gone and this reads "Update" in its place, wiping in
-                 from the left edge (see showUpdatePill). The version number it
+                 the Odin pill and the menu button, but systemBlue, and exactly as
+                 wide as the word it covers - when the release check comes back with
+                 newer, "DirtyFrag" is gone and this reads "Update" in its place, wiping
+                 in from the left edge (see showUpdatePill). The version number it
                  displaces is not lost, only relocated: logged on every start and
                  reported by the exploit run as "app version: ...".
 
-                 The pill's left edge is the headline's - 90px at 450dpi, measured -
-                 and the 32dp start margin is what puts it there: this Material
-                 toolbar lays its start children out at a content inset of nothing at
-                 all (measured: a 16dp margin rendered 45px, exactly the margin), so
-                 the margin alone has to carry the title's own 32dp titleMarginStart.
-                 It takes the title's slot instead of drawing over it because a
-                 toolbar lays its children out in a row: two views in that row push
-                 each other sideways, and a view drawn on top of the title is clipped
-                 by the title's own line box. -->
+                 The pill's left edge is the headline's - 90px at 450dpi, measured - and
+                 the 16dp start margin is what puts it there: this Material toolbar lays
+                 its start children out at a content inset of nothing at all (measured: a
+                 16dp margin rendered 45px, exactly the margin), so the margin alone has
+                 to carry the title's own 16dp titleMarginStart. It takes the title's
+                 slot instead of drawing over it because a toolbar lays its children out
+                 in a row: two views in that row push each other sideways, and a view
+                 drawn on top of the title is clipped by the title's own line box. -->
             <FrameLayout
                 android:id="@+id/updatePill"
                 android:layout_width="0dp"
                 android:layout_height="44dp"
                 android:layout_gravity="start|center_vertical"
-                android:layout_marginStart="32dp"
+                android:layout_marginStart="16dp"
                 android:background="@drawable/bg_update_pill"
                 android:clickable="true"
                 android:contentDescription="@string/update_available_description"
@@ -81,7 +90,7 @@
                     android:layout_gravity="start|center_vertical"
                     android:gravity="center"
                     android:text="@string/update"
-                    android:textColor="#FF101418"
+                    android:textColor="#FFFFFFFF"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -89,14 +98,14 @@
 
             <!-- Recovery / download mode, left of the menu button. It is
                  deliberately the same 44dp square-module size as that button and
-                 the same #1C1C1C fill, so the two read as one pair of toolbar
+                 the same #1C1C1E fill, so the two read as one pair of toolbar
                  controls rather than a title badge and a button.
 
                  The dot says what the bootloader will do when the phone is asked to
-                 enter download mode: lime = it lets the device in, red = the D2
+                 enter download mode: iOS green = it lets the device in, red = the D2
                  error, amber = the owner switched recovery mode on and nothing has
-                 confirmed it yet, grey = this firmware does not gate download mode
-                 at all. A tap toggles the authorisation byte of Samsung's DMC vault
+                 confirmed it yet, grey = this firmware does not gate download mode at
+                 all. A tap toggles the authorisation byte of Samsung's DMC vault
                  (D2Writer drives the vendor's own vaultkeeper service through su);
                  a long press opens the submenu showing what the pill is basing
                  itself on. April 2026 Samsung firmwares answer download mode with
@@ -130,7 +139,7 @@
                     android:layout_width="8dp"
                     android:layout_height="8dp"
                     android:background="@drawable/bg_circle"
-                    android:backgroundTint="#FF6E6E6E" />
+                    android:backgroundTint="#FF636366" />
 
                 <TextView
                     android:id="@+id/odinLabel"
@@ -138,7 +147,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
                     android:text="@string/recovery"
-                    android:textColor="#FFD9D9D9"
+                    android:textColor="#FFEBEBF5"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
@@ -159,8 +168,11 @@
         android:layout_alignParentEnd="true"
         android:layout_below="@id/appBarLayout" />
 
-    <!-- Movable card stack (VIS1): the four OneUI cards live in a vertical
-         CardStackLayout. A tap is just a tap; hold anywhere on a card for a beat
+    <!-- Movable card stack (VIS1): the four cards live in a vertical
+         CardStackLayout as an iOS grouped list - #1C1C1E cells, 12dp corners,
+         hairline row separators, 16pt-style leading inset (16dp card margin +
+         16dp row padding = the content sits 32dp from the screen edge, which is
+         where iOS puts it). A tap is just a tap; hold anywhere on a card for a beat
          and it lifts, snaps under the finger and sticks there until the finger
          is lifted. The order and any hidden card are kept in dfroot_ui prefs.
          The stack is wrap_content so the log below it still rides along with
@@ -194,8 +206,8 @@
         android:id="@+id/cardSuManager"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardBackgroundColor="#FF1C1C1C"
-        app:cardCornerRadius="26dp"
+        app:cardBackgroundColor="#FF1C1C1E"
+        app:cardCornerRadius="12dp"
         app:strokeWidth="0dp">
 
         <LinearLayout
@@ -208,32 +220,30 @@
             android:focusable="true"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:paddingTop="10dp"
-            android:paddingBottom="10dp">
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp">
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_gravity="center_vertical"
-                android:orientation="vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
+                android:orientation="vertical">
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/su_manager"
                     android:textColor="#FFFFFFFF"
-                    android:textSize="16sp" />
+                    android:textSize="17sp" />
 
                 <TextView
                     android:id="@+id/suManagerSubtitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/su_manager_required"
-                    android:textColor="#FF9E9E9E"
-                    android:textSize="12sp" />
+                    android:textColor="#FF98989E"
+                    android:textSize="13sp" />
 
             </LinearLayout>
 
@@ -254,8 +264,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        app:cardBackgroundColor="#FF1C1C1C"
-        app:cardCornerRadius="26dp"
+        app:cardBackgroundColor="#FF1C1C1E"
+        app:cardCornerRadius="12dp"
         app:strokeWidth="0dp">
 
         <LinearLayout
@@ -264,15 +274,15 @@
             android:orientation="vertical"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:paddingTop="10dp"
-            android:paddingBottom="10dp">
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -287,15 +297,15 @@
                         android:layout_height="wrap_content"
                         android:text="@string/autorun"
                         android:textColor="#FFFFFFFF"
-                        android:textSize="16sp" />
+                        android:textSize="17sp" />
 
                     <TextView
                         android:id="@+id/tvAutorunDesc"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/autorun_description"
-                        android:textColor="#FF9E9E9E"
-                        android:textSize="12sp" />
+                        android:textColor="#FF98989E"
+                        android:textSize="13sp" />
 
                 </LinearLayout>
 
@@ -307,12 +317,22 @@
 
             </LinearLayout>
 
+            <!-- iOS grouped-table hairline: inset 16dp from the card's leading
+                 edge (level with the cell text), running to the trailing inset.
+                 Only cards with more than one row carry one. -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:background="#FF38383A" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -327,15 +347,15 @@
                         android:layout_height="wrap_content"
                         android:text="@string/auto_reboot"
                         android:textColor="#FFFFFFFF"
-                        android:textSize="16sp" />
+                        android:textSize="17sp" />
 
                     <TextView
                         android:id="@+id/tvRebootDesc"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/auto_reboot_description"
-                        android:textColor="#FF9E9E9E"
-                        android:textSize="12sp" />
+                        android:textColor="#FF98989E"
+                        android:textSize="13sp" />
 
                 </LinearLayout>
 
@@ -356,8 +376,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        app:cardBackgroundColor="#FF1C1C1C"
-        app:cardCornerRadius="26dp"
+        app:cardBackgroundColor="#FF1C1C1E"
+        app:cardCornerRadius="12dp"
         app:strokeWidth="0dp">
 
         <LinearLayout
@@ -366,32 +386,30 @@
             android:orientation="horizontal"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:paddingTop="10dp"
-            android:paddingBottom="10dp">
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp">
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_gravity="center_vertical"
-                android:orientation="vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
+                android:orientation="vertical">
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/ksu_modules"
                     android:textColor="#FFFFFFFF"
-                    android:textSize="16sp" />
+                    android:textSize="17sp" />
 
                 <TextView
                     android:id="@+id/modulesSubtitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/modules_enabled"
-                    android:textColor="#FF9E9E9E"
-                    android:textSize="12sp" />
+                    android:textColor="#FF98989E"
+                    android:textSize="13sp" />
 
             </LinearLayout>
 
@@ -411,8 +429,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        app:cardBackgroundColor="#FF1C1C1C"
-        app:cardCornerRadius="26dp"
+        app:cardBackgroundColor="#FF1C1C1E"
+        app:cardCornerRadius="12dp"
         app:strokeWidth="0dp">
 
         <LinearLayout
@@ -421,31 +439,29 @@
             android:orientation="horizontal"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:paddingTop="10dp"
-            android:paddingBottom="10dp">
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp">
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_gravity="center_vertical"
-                android:orientation="vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
+                android:orientation="vertical">
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/advanced_log"
                     android:textColor="#FFFFFFFF"
-                    android:textSize="16sp" />
+                    android:textSize="17sp" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/advanced_log_description"
-                    android:textColor="#FF9E9E9E"
-                    android:textSize="12sp" />
+                    android:textColor="#FF98989E"
+                    android:textSize="13sp" />
 
             </LinearLayout>
 
@@ -461,16 +477,18 @@
 
     </df.root.CardStackLayout>
 
-    <!-- The advanced log. CardStackLayout owns this box (VIS4): it keeps a window
-         of @dimen/log_window_height under the "Show advanced log" card and cuts
-         the box to exactly that window with a top margin, so the log is exactly as
-         tall as the room it was given and can never run under a card further down
-         the stack - which is what used to slice the text in half along the card
+    <!-- The advanced log, as its own grouped panel: the same #1C1C1E fill and
+         12dp corners as the cards, the same 16dp side margins, dropped into the
+         window CardStackLayout keeps under the "Show advanced log" card (VIS4).
+         The stack keeps exactly log_window_height of room and cuts the box to
+         exactly that window with a top margin, so the log is exactly as tall as
+         the room it was given and can never run under a card further down the
+         stack - which is what used to slice the text in half along the card
          edges. The margin is set on a layout pass, never with a translation: a
          translated view leaves the strip it already drew sitting on the screen
-         under the cards. The padding used to be 140dp to keep the last lines clear
-         of the pills the log scrolled beneath; the box is bounded now, so it only
-         needs a small inset.
+         under the cards. clipToOutline rounds the panel's content to its own
+         12dp corners; the scroll carries the reading padding (14dp sides) so the
+         fade can still bleed edge to edge.
 
          The text and the fade are ONE box rather than two views that happen to
          agree. Kept apart, each was placed on its own and faded on its own, and
@@ -482,9 +500,11 @@
         android:id="@+id/logWindow"
         android:layout_width="match_parent"
         android:layout_height="@dimen/log_window_height"
-        android:layout_marginStart="32dp"
-        android:layout_marginEnd="32dp"
-        android:layout_alignParentTop="true">
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_alignParentTop="true"
+        android:background="@drawable/bg_log_panel"
+        android:clipToOutline="true">
 
         <ScrollView
             android:id="@+id/outputScroll"
@@ -493,21 +513,29 @@
             android:scrollbars="none"
             android:overScrollMode="never"
             android:clipToPadding="false"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="10dp"
             android:paddingBottom="8dp">
 
+            <!-- Monospaced, iOS console style; the per-line colours come from
+                 MainActivity's spans, not from this textColor. -->
             <TextView
                 android:id="@+id/outputView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="#FFB3B3B3"
+                android:textColor="#FF98989E"
                 android:textIsSelectable="false"
-                android:textSize="11sp" />
+                android:textSize="11sp"
+                android:typeface="monospace" />
 
         </ScrollView>
 
-        <!-- OneUI-style fade over the log box. Not clickable, so a press that
-             lands on it carries on through to the text underneath: the bottom of
-             the log is covered in gradient, and still has to scroll. -->
+        <!-- Fade over the log box, into the panel's own fill rather than into
+             black, so the last lines dissolve into the card behind them. Not
+             clickable, so a press that lands on it carries on through to the text
+             underneath: the bottom of the log is covered in gradient, and still
+             has to scroll. -->
         <df.root.BottomFadeView
             android:id="@+id/bottomFade"
             android:layout_width="match_parent"
@@ -517,21 +545,22 @@
 
     </FrameLayout>
 
-    <!-- OneUI-update-style two-step progress bar -->
+    <!-- iOS-style two-step progress bar, on the same 16dp grid as the cards. -->
     <df.root.TwoStepProgressView
         android:id="@+id/twoStep"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="32dp"
-        android:layout_marginEnd="32dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
         android:layout_marginBottom="6dp"
         android:layout_above="@+id/btnRun" />
 
-    <!-- OneUI search-bar style floating pill. Its left edge sits at 26% of the parent and
-         it is 48% wide, which is what the vertical guideline used to say; both numbers are
-         already computed in pixels in MainActivity (setCompactButton measures the parent),
-         so applyRunPillGeometry() sets leftMargin and width in code. wrap_content is only
-         the fall-back for the frame before that runs. -->
+    <!-- iOS filled primary button: systemBlue capsule, white label. Its left edge
+         sits at 26% of the parent and it is 48% wide, which is what the vertical
+         guideline used to say; both numbers are already computed in pixels in
+         MainActivity (setCompactButton measures the parent), so
+         applyRunPillGeometry() sets leftMargin and width in code. wrap_content is
+         only the fall-back for the frame before that runs. -->
     <df.root.PillButton
         android:id="@+id/btnRun"
         android:layout_width="wrap_content"
@@ -546,11 +575,11 @@
         android:elevation="12dp"
         android:stateListAnimator="@null"
         android:text="@string/run_exploit"
-        android:textSize="14sp"
-        android:backgroundTint="#FF7A7A7A"
-        android:textColor="#FFE0E0E0"
+        android:textSize="15sp"
+        android:backgroundTint="#FF007AFF"
+        android:textColor="#FFFFFFFF"
         app:strokeWidth="0.5dp"
-        app:strokeColor="#FFA6A6A6" />
+        app:strokeColor="#FF007AFF" />
 
     <!-- SU-manager launcher. Circle (54dp, chevron dead-centre) while a run is
          in flight; once root is verified MainActivity morphs it into a pill the
@@ -570,7 +599,7 @@
         android:layout_marginStart="12dp"
         android:layout_marginBottom="28dp"
         android:background="@drawable/bg_pill"
-        android:backgroundTint="#FF2E2E30"
+        android:backgroundTint="#FF1C1C1E"
         android:clickable="true"
         android:contentDescription="@string/open_su_manager"
         android:elevation="12dp"
@@ -578,7 +607,7 @@
         android:focusable="true"
         android:visibility="gone">
 
-        <!-- Fades in while the circle opens up; dark ink on the lit pill.
+        <!-- Fades in while the circle opens up; white ink on the lit blue pill.
              Centered in the space left of the chevron (marginEnd clears the
              chevron), which reads better than hugging the pill's left edge.
              The morph's end action forces a re-layout so the label actually
@@ -591,7 +620,7 @@
             android:layout_marginStart="22dp"
             android:alpha="0"
             android:text="@string/manager"
-            android:textColor="#FF1F1F1F"
+            android:textColor="#FFFFFFFF"
             android:textSize="14sp" />
 
         <ImageView
@@ -606,10 +635,9 @@
     </FrameLayout>
 
     <!-- Share log circle: same 54dp size as the KernelSU launcher, sitting to
-         the LEFT of the run pill (mirroring btnKsu on the right). Dark grey
-         (#1F1F1F, like the Rooted pill / unlit KSU circle) with the glyph in
-         #6E6E6E — the exact colour of the "Rooted" text. padding 0 + center
-         scaleType keep the glyph dead-centre. Hidden until a run has finished;
+         the LEFT of the run pill (mirroring btnKsu on the right). The glyph is
+         systemBlue, the iOS share tint; padding 0 + center scaleType keep it
+         dead-centre. Hidden until a run has finished;
          MainActivity.setShareButtonVisible pops it in like btnKsu.
 
          It is pinned to the parent's start rather than to the Run pill: the
@@ -635,12 +663,12 @@
         android:padding="0dp"
         android:scaleType="center"
         android:src="@drawable/ic_share"
-        android:tint="#FF6E6E6E"
+        android:tint="#FF007AFF"
         android:visibility="gone" />
 
     <!-- Dim overlay: darkens the app while one of the toolbar popups (the overflow menu, the
          recovery card) is open. How dark is decided where the popup opens, in MainActivity's
-         showToolbarCard - 75%, not the 50% these started at: the cards are #1C1C1C, and over a
+         showToolbarCard - 75%, not the 50% these started at: the cards are #1C1C1E, and over a
          barely-darkened app their edge could not be told from the screen behind them. Declared last
          on purpose: RelativeLayout draws children in declaration order and the cards are
          declared earlier, so this lands above them. It is still positioned in RelativeLayout's
@@ -657,4 +685,3 @@
         android:visibility="gone" />
 
 </RelativeLayout>
- 

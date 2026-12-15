@@ -5,6 +5,6 @@
     android:insetLeft="12dp"
     android:insetRight="12dp">
     <shape android:shape="rectangle">
-        <solid android:color="#FF3F3F3F" />
+        <solid android:color="#FF38383A" />
     </shape>
 </inset>

@@ -3,9 +3,9 @@
      drawable reads as a circle while the button is 54dp wide and as a
      stadium pill once MainActivity animates the width up. The solid colour
      is only a placeholder: the SU-manager launcher tints this in code
-     (#1F1F1F unlit, #B0B0B0 -> #9A9A9E lit). -->
+     (#1C1C1E unlit, #007AFF -> #0A84FF lit). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <corners android:radius="27dp" />
-    <solid android:color="#FF1C1C1C" />
+    <solid android:color="#FF1C1C1E" />
 </shape>

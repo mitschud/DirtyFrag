@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The advanced log's own grouped panel: the same #1C1C1E fill and 12dp
+     corners as the cards, so the output reads as one more section of the
+     grouped list rather than as text floating on the background. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="12dp" />
+    <solid android:color="#FF1C1C1E" />
+</shape>

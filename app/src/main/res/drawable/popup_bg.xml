@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Rounded dark popup background matching the autorun card. -->
+<!-- Rounded dark popup background matching the cards: the same #1C1C1E fill
+     and the same 12dp corners, so a popup is visually the same grouped surface
+     as the list it hangs over (iOS context-menu card). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <corners android:radius="26dp" />
-    <solid android:color="#FF1C1C1C" />
+    <corners android:radius="12dp" />
+    <solid android:color="#FF1C1C1E" />
 </shape>

@@ -11,18 +11,20 @@ import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 
 /**
- * OneUI-style switch drawn from scratch: 46x28dp pill, constant-size 21dp
- * thumb (3.5dp margin) in both states, 160ms slide + color fade.
+ * iOS-style switch drawn from scratch: 51x31dp track, constant-size 27dp thumb
+ * (2dp margin) in both states, 160ms slide + color fade. The track fades from
+ * #39393D (iOS off) to systemGreen #34C759 (iOS on); the thumb is white in
+ * both states, the way UIKit draws it.
  */
 public class OneUiSwitch extends View {
 
-    // Geometry (dp)
-    private static final float TRACK_W = 46f, TRACK_H = 28f;
-    private static final float THUMB_D = 21f, MARGIN = 3.5f;
+    // Geometry (dp) - UIKit's UISwitch metrics.
+    private static final float TRACK_W = 51f, TRACK_H = 31f;
+    private static final float THUMB_D = 27f, MARGIN = 2f;
 
-    // Colors (strictly neutral grey - monochrome UI)
-    private static final int ON_TRACK = 0xFFC9C9C9,  ON_THUMB = 0xFF141414;
-    private static final int OFF_TRACK = 0xFF2E2E2E, OFF_THUMB = 0xFF8E8E8E;
+    // Colors: iOS systemGreen on, iOS dark-mode track off, white thumb always.
+    private static final int ON_TRACK = 0xFF34C759,  ON_THUMB = 0xFFFFFFFF;
+    private static final int OFF_TRACK = 0xFF39393D, OFF_THUMB = 0xFFFFFFFF;
 
     private static final long ANIM_MS = 160;
 

@@ -8,8 +8,8 @@ import android.util.AttributeSet;
 import android.widget.FrameLayout;
 
 /**
- * OneUI card that lives inside a CardStackLayout. It owns nothing but looks:
- * the lifted look (shaded white fill, thin white outline, a shadow to sit on),
+ * iOS grouped-list cell that lives inside a CardStackLayout. It owns nothing but
+ * looks: the lifted look (shaded fill, thin systemBlue outline, a shadow to sit on),
  * the slight black-out of the cards that are NOT being moved, and the small
  * shrink of the cards that have to give up their slot. There is no handle to
  * grab: hold anywhere on the card and it lifts, the way a home screen icon does.
@@ -29,9 +29,9 @@ import android.widget.FrameLayout;
  */
 public class DraggableCardView extends FrameLayout {
 
-    private static final int REST_BG = 0xFF1C1C1C, HELD_BG = 0xFF3A3A3C;
-    private static final int HELD_STROKE = 0xFFFFFFFF;
-    private static final float REST_RADIUS_DP = 26f;
+    private static final int REST_BG = 0xFF1C1C1E, HELD_BG = 0xFF2C2C2E;
+    private static final int HELD_STROKE = 0xFF0A84FF;
+    private static final float REST_RADIUS_DP = 12f;
     private static final float STROKE_W_DP = 1.2f;
     /** How far the lifted card floats above the stack. */
     private static final float LIFT_Z_DP = 18f;
@@ -83,15 +83,15 @@ public class DraggableCardView extends FrameLayout {
         shape.setShape(GradientDrawable.RECTANGLE);
         shape.setCornerRadius(radius);
         shape.setColor(bg);
-        // The outline is always white; the rest state keeps a width of zero, so
-        // the card stays the flat card the app has always had.
+        // The outline is always the held blue; the rest state keeps a width of
+        // zero, so the card stays the flat card the app has always had.
         strokeColor = sc;
         strokeWidth = sw;
         shape.setStroke(strokeWidth, strokeColor);
         super.setBackground(shape);
     }
 
-    /** Held = lifted card: shaded white fill + thin white outline (VIS1.3). */
+    /** Held = lifted card: shaded fill + thin systemBlue outline (VIS1.3). */
     public void setHeld(boolean held) {
         if (this.held == held) return;
         this.held = held;

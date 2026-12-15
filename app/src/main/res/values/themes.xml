@@ -17,9 +17,9 @@
         <!-- Every press highlight in the app: 30% mid-grey, never white. PillButton draws
              its own ripple in the same #4D6E6E6E, as do the explicit ripple drawables. -->
         <item name="android:colorControlHighlight">#4D6E6E6E</item>
-        <item name="android:colorAccent">#FFC9C9C9</item>
-        <item name="android:colorControlActivated">#FFC9C9C9</item>
-        <item name="android:colorPrimary">#FFB0B0B0</item>
+        <item name="android:colorAccent">#FF007AFF</item>
+        <item name="android:colorControlActivated">#FF007AFF</item>
+        <item name="android:colorPrimary">#FF007AFF</item>
         <item name="android:colorPrimaryDark">@color/black</item>
         <item name="android:textColorHighlight">#4D6E6E6E</item>
         <!-- System splash screen. minSdk is 31 and both attributes arrived in API 31, so they
@@ -46,7 +46,7 @@
     </style>
     <style name="DF_MenuText" parent="@android:style/TextAppearance.Material">
         <item name="android:textSize">15sp</item>
-        <item name="android:textColor">#FFE8E8E8</item>
+        <item name="android:textColor">#FFEBEBF5</item>
         <item name="android:gravity">center</item>
     </style>
     <style name="DF_PopupMenu" parent="@android:style/Widget.Material.PopupMenu">
@@ -62,12 +62,16 @@
         <item name="android:dividerHeight">1dp</item>
         <item name="android:listSelector">@drawable/menu_item_ripple</item>
     </style>
-    <!-- OneUI-style bold toolbar title. Framework TextAppearance.Material.Title is the
-         closest parent now that TextAppearance.Material3.TitleLarge is not on screen. -->
+    <!-- iOS large-title treatment for the nav bar: big, bold, white, with the
+         tight tracking iOS gives its 34pt title (Inter stands in for SF here,
+         so -0.02em is what pulls the letters back to SF's rhythm). Framework
+         TextAppearance.Material.Title is the closest parent now that
+         TextAppearance.Material3.TitleLarge is not on screen. -->
     <style name="ToolbarTitle" parent="@android:style/TextAppearance.Material.Title">
         <item name="android:fontFamily">@font/inter</item>
         <item name="android:textFontWeight">700</item>
-        <item name="android:textSize">24sp</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:letterSpacing">-0.02</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/white</item>
     </style>

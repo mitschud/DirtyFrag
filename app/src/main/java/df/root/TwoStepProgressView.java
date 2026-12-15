@@ -8,7 +8,8 @@ import android.util.AttributeSet;
 import android.view.View;
 
 /**
- * OneUI-system-update-style two-segment progress bar.
+ * Two-segment progress bar in the iOS mould: rounded systemBlue fill on an
+ * iOS track, labels under each half.
  * Left segment: exploit run progress (0..100%), labeled with the percentage.
  * Right segment: verification step (fills during cleanup), labeled
  * "Verification" while running, then "Verified" / "Failed".
@@ -17,11 +18,11 @@ public class TwoStepProgressView extends View {
 
     private static final int BAR_H_DP = 4;
     private static final int GAP_DP = 12;
-    private static final int TRACK = 0xFF2E2E30;
-    private static final int FILL = 0xFF4E8AE8;
-    private static final int FILL_GREY = 0xFF2A2A2E;
-    private static final int FAILED_RED = 0xFFE57373;
-    private static final int LABEL_GREY = 0xFF47474A;
+    private static final int TRACK = 0xFF39393D;
+    private static final int FILL = 0xFF007AFF;
+    private static final int FILL_GREY = 0xFF3A3A3C;
+    private static final int FAILED_RED = 0xFFFF453A;
+    private static final int LABEL_GREY = 0xFF636366;
 
     private final Paint trackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -32,7 +33,7 @@ public class TwoStepProgressView extends View {
     private float seg2 = 0f;
     private String leftLabel;
     private String rightLabel;
-    private int rightColor = 0xFF8E8E8E;
+    private int rightColor = 0xFF98989E;
     private boolean failed;
     private float greyMix = 0f;
     private android.animation.ValueAnimator greyAnimator;
@@ -153,7 +154,7 @@ public class TwoStepProgressView extends View {
         // NOTE: setTextSize must happen BEFORE reading ascent(), otherwise the
         // first draw uses default-size metrics and the label jumps on the
         // next render (e.g. after returning from the background).
-        textPaint.setTextSize(15 * d);
+        textPaint.setTextSize(13 * d);
         float ty = barH + 15 * d - textPaint.ascent();
         // Labels grey out together with the bars once Verified settles; both
         // turn red in failure mode.

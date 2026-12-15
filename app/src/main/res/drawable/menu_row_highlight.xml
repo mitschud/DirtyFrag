@@ -5,8 +5,8 @@
     android:color="#4D6E6E6E">
     <item>
         <shape android:shape="rectangle">
-            <corners android:radius="20dp" />
-            <solid android:color="#FF1C1C1C" />
+            <corners android:radius="12dp" />
+            <solid android:color="#FF1C1C1E" />
         </shape>
     </item>
 </ripple>
