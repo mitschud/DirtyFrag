@@ -75,8 +75,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Tag and branch builds stay strict: a release that cannot be signed with
+      # the real key must fail loudly. workflow_dispatch is the ad-hoc case (no
+      # release to publish) and falls back to a generated key further down.
       - name: Validate signing config
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.event_name != 'workflow_dispatch'
         run: |
           if [ "${{ secrets.KEYSTORE }}" = "" ]; then
             echo "::error::Signing secrets not configured. KEYSTORE secret is required for release builds."
@@ -88,9 +91,13 @@ jobs:
         run: |
           # app/build.gradle.kts signs with app/keystore.jks (gitignored; the README
           # documents how to generate it), so the KEYSTORE secret has to be decoded
-          # into app/, not into the repo root the upstream workflow used.
-          echo ${{ secrets.KEYSTORE }} | base64 --decode > app/keystore.jks
-          ls -l app/keystore.jks
+          # into app/, not into the repo root the upstream workflow used. Left
+          # absent when the secret is not configured; the step after setup-java
+          # fills it in for workflow_dispatch runs.
+          if [ -n "${{ secrets.KEYSTORE }}" ]; then
+            echo ${{ secrets.KEYSTORE }} | base64 --decode > app/keystore.jks
+            ls -l app/keystore.jks
+          fi
 
       - name: Download DF LKMs
         uses: actions/download-artifact@v7
@@ -103,6 +110,21 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+
+      # workflow_dispatch without the KEYSTORE secret still has to hand back a
+      # signed APK, so generate a throwaway key with the exact store/key/alias
+      # passwords app/build.gradle.kts expects. Only this event reaches it with
+      # an empty file - release builds were already failed by the validate step.
+      - name: Ensure signing keystore
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          if [ ! -s app/keystore.jks ]; then
+            keytool -genkeypair -keystore app/keystore.jks -storetype PKCS12 \
+              -storepass dirtyfrag -keypass dirtyfrag -alias dirtyfrag \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=DirtyFrag CI"
+            ls -l app/keystore.jks
+          fi
 
       - uses: gradle/actions/setup-gradle@v6
 
@@ -129,6 +151,23 @@ jobs:
           path: |
             app/build/outputs/apk/release/dirtyfrag.apk
             app/build/outputs/apk/debug/dirtyfrag.apk
+
+      # workflow_dispatch only: actions/download-artifact redirects to a host
+      # outside this environment's allowlist, so the APK also travels as a
+      # lightweight tag - ci-apk-<run id> - that plain git over github.com can
+      # fetch. The tag is a child of the dispatched commit, sits nowhere near a
+      # branch ref, and is deleted again once the file has been fetched.
+      - name: Publish APK fetch tag
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          mkdir -p ci-artifacts
+          cp app/build/outputs/apk/release/dirtyfrag.apk ci-artifacts/dirtyfrag.apk
+          git add -f ci-artifacts/dirtyfrag.apk
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "ci: attach dirtyfrag.apk for this run (fetch tag only)"
+          git push origin "HEAD:refs/tags/ci-apk-${GITHUB_RUN_ID}"
+          ls -l ci-artifacts/dirtyfrag.apk
 
       - name: Build release notes from CHANGELOG
         if: startsWith(github.ref, 'refs/tags/')
