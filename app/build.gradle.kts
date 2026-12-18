@@ -40,9 +40,8 @@ android {
     }
 
     buildTypes {
-        debug {
-            signingConfig = signingConfigs.getByName("keystore")
-        }
+        // Debug builds use Gradle's automatically generated debug keystore.
+        // The private release keystore is only required for tagged release builds.
         release {
             signingConfig = signingConfigs.getByName("keystore")
             isMinifyEnabled = true
